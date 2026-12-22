@@ -1,0 +1,14 @@
+node_modules/
+web/dist/
+data/
+*.log
+.env
+.env.*
+!.env.example
+
+# Danh sách khách tiềm năng (có email người thật) và ảnh chụp dữ liệu khách
+docs/lead-*
+slides-gioi-thieu/
+
+# Cấu hình riêng của máy
+.claude/settings.local.json

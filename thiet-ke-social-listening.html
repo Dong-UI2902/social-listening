@@ -1,0 +1,465 @@
+<title>Radar Đối Thủ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: báo cáo dạng tài liệu (cột đọc 72ch) + tab mockup dạng app (sidebar + vùng làm việc rộng) */
+:root{
+  --bg:#fafafa; --surface:#ffffff; --surface-2:#f3f4f2; --line:#ebece9;
+  --fg:#111311; --muted:#6b706a; --accent:#15a34a; --accent-soft:#e8f8ec; --lime:#4ade5a;
+  --good:#15803d; --good-soft:#e5f6ea; --warn:#a15c00; --warn-soft:#fdf0dc; --bad:#c2352b; --bad-soft:#fbe6e4;
+  --fb:#1877f2; --ig:#d6286f; --th:#2b2b2b; --tt:#a3a8a1;
+  --c1:#22c55e; --c2:#3b82f6; --c3:#8b5cf6; --c4:#f97316;
+  --f-ui:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0c0b; --surface:#141614; --surface-2:#1b1e1b; --line:#262a26;
+  --fg:#eef0ed; --muted:#9a9f98; --accent:#4ade5a; --accent-soft:#16301c; --lime:#4ade5a;
+  --good:#4ade80; --good-soft:#123320; --warn:#f0b05a; --warn-soft:#3a2a12; --bad:#ff7a6e; --bad-soft:#3d1c1a;
+  --fb:#5a9dff; --ig:#ff6aa6; --th:#eef0ed; --tt:#5d635b;
+  --c1:#4ade5a; --c2:#60a5fa; --c3:#a78bfa; --c4:#fb923c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b0c0b; --surface:#141614; --surface-2:#1b1e1b; --line:#262a26;
+  --fg:#eef0ed; --muted:#9a9f98; --accent:#4ade5a; --accent-soft:#16301c; --lime:#4ade5a;
+  --good:#4ade80; --good-soft:#123320; --warn:#f0b05a; --warn-soft:#3a2a12; --bad:#ff7a6e; --bad-soft:#3d1c1a;
+  --fb:#5a9dff; --ig:#ff6aa6; --th:#eef0ed; --tt:#5d635b;
+  --c1:#4ade5a; --c2:#60a5fa; --c3:#a78bfa; --c4:#fb923c; color-scheme:dark}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:500}
+.eyebrow::before{content:"[ ";color:var(--muted)} .eyebrow::after{content:" ]";color:var(--muted)}
+.lc{width:100%;height:240px;display:block}
+.lc text{fill:var(--muted);font-size:10px;font-family:var(--f-mono)}
+.lc .grid-l{stroke:var(--line);stroke-width:1}
+.tip{position:absolute;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.08);pointer-events:none;min-width:150px}
+.tip div{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.tip i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-ui);font-size:15px;line-height:1.6}
+.wrap{max-width:1360px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.topin{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:12px}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.brand i{width:24px;height:24px;border-radius:7px;background:var(--lime);display:inline-block;position:relative;box-shadow:0 0 14px color-mix(in srgb,var(--lime) 55%,transparent)}
+.brand i::after{content:"";position:absolute;inset:7px;border-radius:50%;border:2px solid #0b0c0b}
+nav.tabs{display:flex;gap:4px;margin-left:auto;background:var(--surface-2);padding:4px;border-radius:999px}
+nav.tabs a{padding:6px 14px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:500;font-size:14px}
+nav.tabs a[aria-current="page"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- REPORT ---------- */
+.doc{max-width:880px;margin:0 auto;padding-top:32px}
+.doc h1{font-size:30px;line-height:1.25;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.doc .lede{color:var(--muted);font-size:16px;margin:0 0 28px;max-width:68ch}
+.doc h2{font-size:21px;letter-spacing:-.01em;margin:44px 0 12px;text-wrap:balance}
+.doc h3{font-size:16px;margin:24px 0 6px}
+.doc p,.doc li{max-width:72ch}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:8px 0 8px}
+.vcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.vcard .q{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.vcard .a{font-weight:600;font-size:16px;margin:4px 0 6px;line-height:1.35}
+.vcard p{margin:0;color:var(--muted);font-size:14px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.p-good{background:var(--good-soft);color:var(--good)} .p-warn{background:var(--warn-soft);color:var(--warn)} .p-bad{background:var(--bad-soft);color:var(--bad)} .p-info{background:var(--accent-soft);color:var(--accent)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.k{font-weight:600;white-space:nowrap}
+.note{border-left:3px solid var(--warn);background:var(--warn-soft);padding:12px 16px;border-radius:0 var(--r) var(--r) 0;margin:16px 0}
+.note.blue{border-color:var(--accent);background:var(--accent-soft)}
+.note p{margin:0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:14px 0}
+.flow .st{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.flow .st b{display:block;font-size:13px}
+.flow .st span{font-size:13px;color:var(--muted);line-height:1.45;display:block;margin-top:4px}
+.flow .ar{align-self:center;color:var(--muted)}
+code{font-size:13px;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+.src{font-size:13px;color:var(--muted)}
+.src a{color:var(--accent)}
+
+/* ---------- MOCKUP ---------- */
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;padding-top:20px}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);align-self:start;display:flex;flex-direction:column;gap:2px}
+.side .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin:14px 10px 6px}
+.side button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;font-size:14px;color:var(--fg)}
+.side button:hover{background:var(--surface-2)}
+.side button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.side .cnt{font-size:11px;background:var(--bad-soft);color:var(--bad);padding:1px 7px;border-radius:999px;font-weight:600}
+.main{min-width:0;display:flex;flex-direction:column;gap:16px}
+.demo-tag{font-size:12px;color:var(--warn);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.fgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fgroup > span{font-size:12px;color:var(--muted);font-weight:600;margin-right:2px}
+.chip{all:unset;cursor:pointer;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px;background:var(--surface)}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.chip[aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--accent-soft);font-weight:600}
+.panel{box-shadow:0 1px 2px rgba(17,19,17,.03)}
+.demo-tag{font-family:var(--f-mono);font-size:11px;letter-spacing:.04em}
+.chip[disabled]{opacity:.5;cursor:not-allowed}
+.chip small{font-size:10px;font-weight:600;color:var(--muted)}
+select{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.grid{display:grid;gap:16px}
+.g-kpi{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.g-2b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.panel h4{margin:0 0 2px;font-size:15px}
+.panel .sub{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.kpi .lbl{font-size:12.5px;color:var(--muted)}
+.kpi .val{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2;margin:2px 0}
+.kpi .d{font-size:12.5px;font-weight:600}
+.up{color:var(--good)} .dn{color:var(--bad)}
+.spark{width:100%;height:34px;display:block;margin-top:6px}
+/* share of voice bars */
+.sov{display:flex;flex-direction:column;gap:10px}
+.sov .row{display:grid;grid-template-columns:120px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:13px}
+.sov .bar{height:22px;border-radius:5px;background:var(--surface-2);display:flex;overflow:hidden}
+.sov .bar i{display:block;height:100%}
+.sov .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+/* heatmap */
+.heat{display:grid;grid-template-columns:34px repeat(24,minmax(0,1fr));gap:2px;font-size:10.5px;color:var(--muted)}
+.heat div.c{aspect-ratio:1;border-radius:3px;background:var(--accent)}
+.heat .hl{text-align:center}
+.heatwrap{overflow-x:auto}
+.heatwrap .heat{min-width:520px}
+/* alerts */
+.feed{display:flex;flex-direction:column;gap:0}
+.feed .it{display:grid;grid-template-columns:8px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.feed .it:last-child{border-bottom:0}
+.feed .sev{border-radius:4px}
+.feed .meta{font-size:12px;color:var(--muted)}
+/* post cards */
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.post{all:unset;cursor:pointer;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.post:hover{border-color:var(--muted)}
+.thumb{aspect-ratio:4/5;position:relative;display:flex;align-items:flex-end;padding:10px;color:#fff;font-weight:600;font-size:13px;line-height:1.35}
+.thumb .plat{position:absolute;top:8px;left:8px;font-size:10.5px;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:999px}
+.thumb .fmt{position:absolute;top:8px;right:8px;font-size:10.5px;background:rgba(255,255,255,.9);color:#18202c;padding:2px 7px;border-radius:999px}
+.post .pb{padding:10px;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.post .who{display:flex;align-items:center;gap:6px;font-weight:600}
+.post .who i{width:8px;height:8px;border-radius:50%}
+.post .stats{display:flex;gap:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* table mini */
+.mini td,.mini th{padding:8px 10px}
+.bar-in{height:6px;border-radius:3px;background:var(--accent);display:block;margin-top:4px}
+/* drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:20;padding:20px;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-right:max(20px,env(safe-area-inset-right,0px));overflow-y:auto;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
+.drawer h3{margin:0 0 4px}
+.drawer .x{all:unset;cursor:pointer;float:right;font-size:13px;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:6px}
+.kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;font-size:13.5px;margin:14px 0}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.cmt{font-size:13px;padding:8px 10px;background:var(--surface-2);border-radius:8px;margin-bottom:6px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:15}
+.view-title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.view-title h2{margin:0;font-size:22px;letter-spacing:-.01em}
+
+@media (max-width:1000px){.g-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.g-2,.g-2b{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;flex-direction:row;overflow-x:auto;gap:4px}.side .grp{display:none}.side button{white-space:nowrap}.sov .row{grid-template-columns:90px minmax(0,1fr) 70px}}
+@media (prefers-reduced-motion:no-preference){.post,.chip,.side button{transition:background .15s,border-color .15s}}
+</style>
+
+<header class="top"><div class="wrap topin">
+  <div class="brand"><i aria-hidden="true"></i>Radar Đối Thủ</div>
+  <nav class="tabs" aria-label="Trang">
+    <a href="#ket-luan" id="t-report">Kết luận &amp; yêu cầu</a>
+    <a href="#mockup" id="t-mock">Mockup dashboard</a>
+  </nav>
+</div></header>
+
+<!-- ======================= REPORT ======================= -->
+<section id="v-report" class="wrap"><div class="doc">
+<h1>Muse, 2 repo muse2api và thiết kế tool social listening</h1>
+<p class="lede">Đã đọc mã nguồn cả 2 repo, tìm hiểu extension chính thức "Muse from Meta" và đối chiếu với 6 nhóm thông tin bạn cần theo dõi. Bản này trả lời 3 câu hỏi rồi đề xuất kiến trúc và giao diện.</p>
+
+<div class="verdict">
+  <div class="vcard"><div class="q">2 repo có dùng được không?</div><div class="a">Không nên dùng</div><p>Cả hai chỉ biến ô chat của muse.ai thành API kiểu OpenAI. Không có phần nào cào hay phân tích dữ liệu mạng xã hội.</p></div>
+  <div class="vcard"><div class="q">Extension chính thức đã đủ chưa?</div><div class="a">Đủ để chạy Muse, chưa đủ để làm tool</div><p>Extension cho chat và giao việc trên Chrome. Nó không có API để phần mềm của mình gọi vào và lấy dữ liệu về.</p></div>
+  <div class="vcard"><div class="q">Trình duyệt thường hay ảo?</div><div class="a">Chrome thường, một profile riêng</div><p>Không dùng trình duyệt ảo tự tạo kiểu headless kèm cookie như 2 repo kia.</p></div>
+</div>
+
+<div class="note blue"><p><b>Đã xác nhận ngày 02/12/2026:</b> tài khoản của bạn dùng được Muse từ Việt Nam. Bước tiếp theo là chạy thử Muse trên 1 đối thủ để đo chất lượng dữ liệu và mức tốn hạn mức (xem mục 7).</p></div>
+
+<h2>1. Hai repo muse2api thực chất làm gì</h2>
+<div class="tbl"><table>
+<tr><th></th><th>www222fff/muse2api</th><th>czg86389-hub/muse2api</th></tr>
+<tr><td class="k">Mục đích</td><td>Bọc muse.ai thành API OpenAI: chat, tạo ảnh, tạo video</td><td>Giống bên trái, thêm hàng đợi tạo ảnh/video và thư viện media</td></tr>
+<tr><td class="k">Cách kết nối</td><td>Chromium headless điều khiển qua CDP, đăng nhập bằng cookie <code>hatch_sess</code> lấy từ trình duyệt thật</td><td>Như bên trái, thêm proxy riêng cho từng tài khoản</td></tr>
+<tr><td class="k">Độ chín</td><td>v0.1. README tự ghi driver trình duyệt "cần test thật"</td><td>v1.6.12, chạy được nhưng phải vá liên tục mỗi khi muse.ai đổi giao diện</td></tr>
+<tr><td class="k">Điểm đáng lo</td><td>Pool nhiều tài khoản, tự giữ phiên và đánh thức VM. Đây là truy cập tự động mà Muse không cung cấp chính thức.</td><td>Có công cụ <code>mailtm_otp.py</code> lấy email tạm để nhận mã xác minh, tức hỗ trợ tạo tài khoản hàng loạt. Có nút "nâng cấp online" tự kéo code từ GitHub về rồi khởi động lại. README chèn quảng cáo.</td></tr>
+<tr><td class="k">Giúp gì cho social listening</td><td colspan="2">Chỉ là đường ống "gửi câu lệnh, nhận chữ về". Không có lịch chạy, không lưu bài viết, không có cấu trúc dữ liệu post/comment/ads, không có phân tích. Mọi việc cào dữ liệu vẫn do Muse tự làm trên máy ảo của nó.</td></tr>
+</table></div>
+<p>Muse là của Meta không có nghĩa 2 repo này hợp lệ. Chúng là bên thứ ba giả lập người dùng bằng cookie, nên tài khoản có thể bị khoá và tool sẽ hỏng mỗi khi Meta đổi web. Kết luận: không cần và không nên dựa vào 2 repo này.</p>
+
+<h2>2. Extension chính thức "Muse from Meta"</h2>
+<ul>
+<li>Mở Muse trong thanh bên của Chrome (phím tắt Alt+Shift+C). Bạn chat và giao việc ngay trên trang đang mở. Mỗi hành động cần bạn duyệt trước, có nhật ký hoạt động.</li>
+<li>Cần Chrome 137 trở lên và tài khoản Muse. Extension xin quyền rộng: <code>debugger</code>, <code>tabs</code>, <code>tabGroups</code>, <code>nativeMessaging</code>. Meta khuyên đăng xuất những tài khoản bạn không muốn Muse dùng.</li>
+<li>Bản thân Muse chạy trên một máy ảo đám mây riêng cho mỗi người, có trình duyệt Chromium, bộ nhớ, file và tác vụ chạy định kỳ.</li>
+<li>Connector Meta (Instagram, Facebook Page, tài khoản quảng cáo) chỉ đọc <b>tài sản của chính bạn</b>. Không có connector nào đọc dữ liệu đối thủ hay Ad Library.</li>
+<li>Không có API công khai để phần mềm bên ngoài điều khiển Muse hay lấy kết quả. Meta mới nhắc tới "Muse API" ở mức kế hoạch. Phần mở cho dev là Meta Model API (gọi thẳng model Muse Spark) và nền tảng viết connector.</li>
+</ul>
+
+<h3>Vậy Muse đứng ở đâu trong tool?</h3>
+<p>Muse làm tốt việc <b>đọc và tóm tắt</b> một trang, nhưng không hợp làm <b>máy thu thập số liệu</b> chạy hằng ngày cho nhiều đối thủ:</p>
+<ul>
+<li>Kết quả là chữ do AI viết, có thể sai hoặc bịa số view, like. Dashboard cần số liệu đếm chính xác.</li>
+<li>Bị giới hạn theo gói (Free, $20, $100/tháng), Meta không công bố hạn mức cụ thể. 10 đối thủ × 3 kênh × mỗi ngày kèm comment sẽ nhanh hết.</li>
+<li>Không có API nên muốn lấy dữ liệu ra lại phải tự động hoá giao diện, đúng kiểu 2 repo kia.</li>
+</ul>
+<p><b>Đề xuất:</b> lấy số liệu bằng nguồn chính thức, có cấu trúc. Dùng Muse (hoặc Meta Model API) cho phần cần đọc hiểu: phân loại chủ đề và format, bóc hook, angle quảng cáo, tóm tắt comment. Khi Meta mở Muse API thì cắm vào sau.</p>
+
+<h2>3. Đối chiếu 6 nhóm yêu cầu với nguồn dữ liệu</h2>
+<div class="tbl"><table>
+<tr><th>Nhóm</th><th>Nguồn đề xuất</th><th>Ai phân tích</th><th>Khả thi</th></tr>
+<tr><td class="k">Content</td><td>IG: Graph API Business Discovery (post, like, comment của tài khoản business/creator khác). Threads: Threads API (tra hồ sơ công khai, tìm theo từ khoá). FB Page: Muse hoặc nhập tay, vì API đọc Page công khai phải qua duyệt khó.</td><td>LLM phân loại chủ đề, format (review, before-after, tutorial…). Khung giờ và tần suất tính bằng code.</td><td><span class="pill p-good">Tốt</span></td></tr>
+<tr><td class="k">Hook 3 giây</td><td>Tải file video Reels/Threads</td><td>Whisper chép lời 3 giây đầu, cắt 3 khung hình đầu, LLM có thị giác mô tả hook</td><td><span class="pill p-good">Tốt</span></td></tr>
+<tr><td class="k">Story</td><td>Story biến mất sau 24 giờ, API không trả story của người khác</td><td>Muse ghé xem 1–2 lần/ngày, chụp lại và tóm tắt</td><td><span class="pill p-warn">Hạn chế</span></td></tr>
+<tr><td class="k">Quảng cáo</td><td>Meta Ad Library (công khai mọi quảng cáo đang chạy). API Ad Library chỉ trả quảng cáo thương mại ở EU, nên với VN phải đọc trang web Ad Library qua Muse hoặc trình duyệt tự động tốc độ thấp.</td><td>LLM bóc headline, CTA, angle, sản phẩm. Ngày bắt đầu chạy có sẵn trên Ad Library.</td><td><span class="pill p-good">Tốt</span></td></tr>
+<tr><td class="k">Sản phẩm</td><td>Suy ra từ post + ads + comment</td><td>LLM gắn tên sản phẩm, đếm tần suất nhắc. "Mới ra mắt" khi sản phẩm xuất hiện lần đầu.</td><td><span class="pill p-good">Tốt</span></td></tr>
+<tr><td class="k">KOC/KOL</td><td>Tag, mention, hashtag chiến dịch, nhãn "Paid partnership"</td><td>Code đếm creator. LLM phân loại review, unboxing, feedback.</td><td><span class="pill p-warn">Trung bình</span></td></tr>
+<tr><td class="k">Khách hàng</td><td>Comment dưới post (IG API trả được, FB qua Muse)</td><td>LLM gom cụm: câu hỏi hay gặp, lý do mua/không mua, khen, chê</td><td><span class="pill p-good">Tốt</span></td></tr>
+<tr><td class="k">Khuyến mãi</td><td>Caption, ads, comment, lịch livestream</td><td>LLM bóc % giảm, voucher, combo, flash sale, tên campaign</td><td><span class="pill p-good">Tốt</span></td></tr>
+<tr><td class="k">TikTok</td><td colspan="2">Để sau như bạn nói. Kiến trúc để sẵn một "collector" trống cho TikTok, giao diện hiện chip TikTok ở trạng thái "Sắp có".</td><td><span class="pill p-info">Phase 2</span></td></tr>
+</table></div>
+
+<h2>4. Yêu cầu thiết kế cho phần Muse</h2>
+<h3>Trình duyệt: Chrome thường, profile riêng</h3>
+<ul>
+<li><b>Không</b> dùng trình duyệt ảo tự dựng (headless, antidetect, pool cookie). Đó là cách 2 repo làm: dễ bị khoá tài khoản, hỏng mỗi lần Meta đổi web.</li>
+<li>Cài extension chính thức trên <b>một Chrome profile riêng</b> chỉ dùng cho việc theo dõi, tốt nhất trên một máy cố định luôn bật.</li>
+<li>Profile đó đăng nhập <b>một tài khoản FB/IG riêng để nghiên cứu</b>, không phải tài khoản admin fanpage hay tài khoản quảng cáo của công ty. Lý do: extension có quyền <code>debugger</code> và Muse có thể thao tác dưới danh nghĩa tài khoản đang đăng nhập.</li>
+<li>Không đăng nhập ngân hàng, email công ty trên profile đó.</li>
+</ul>
+<h3>Cách giao việc cho Muse</h3>
+<ul>
+<li>Viết sẵn một skill trong Muse cho từng loại việc (ví dụ "Quét Story đối thủ", "Quét Ad Library"), đầu ra luôn theo một mẫu JSON cố định: url, thời gian đăng, caption, số liệu thấy được, ảnh chụp.</li>
+<li>Muse lưu file kết quả vào thư mục của nó. Tool của mình nhận file qua một connector (ví dụ Google Drive, Notion) hoặc người vận hành tải lên. Đây là cách chính thức, không cần lách.</li>
+<li>Mọi số liệu Muse trả về được gắn nhãn "nguồn: Muse, cần kiểm" trên dashboard, tách khỏi số liệu từ API.</li>
+</ul>
+
+<h2>5. Kiến trúc đề xuất</h2>
+<div class="flow">
+  <div class="st"><b>Thu thập</b><span>IG Graph API, Threads API, Ad Library, file từ Muse, nhập tay. TikTok để trống.</span></div><div class="ar" aria-hidden="true">→</div>
+  <div class="st"><b>Kho thô</b><span>Postgres: competitors, accounts, posts, media, comments, ads, snapshots theo ngày</span></div><div class="ar" aria-hidden="true">→</div>
+  <div class="st"><b>Làm giàu</b><span>Whisper cho hook, LLM gắn chủ đề, format, sản phẩm, angle, khuyến mãi, cảm xúc comment</span></div><div class="ar" aria-hidden="true">→</div>
+  <div class="st"><b>Tổng hợp</b><span>Bảng số theo ngày × đối thủ × kênh, phát hiện bất thường để bắn cảnh báo</span></div><div class="ar" aria-hidden="true">→</div>
+  <div class="st"><b>Dashboard</b><span>Web app, lọc theo đối thủ, kênh, thời gian, đi từ tổng quan xuống từng bài</span></div>
+</div>
+<p>Lưu <b>snapshot số liệu theo ngày</b> cho mỗi bài (view, like, comment, share) thì mới tính được bài nào đang viral nhanh, thay vì chỉ thấy con số cuối.</p>
+
+<h2>6. Giao diện dashboard</h2>
+<p>Tham khảo cách các tool đã làm tốt:</p>
+<ul>
+<li><b>TrendTrack (bạn gửi):</b> lấy làm hướng hình ảnh chính. Nền trắng ngà, card trắng viền mảnh bo góc lớn, một màu nhấn xanh lá chanh, nhãn nhỏ kiểu <code>[ XU HƯỚNG ]</code> font mono, biểu đồ đường cong mềm tô gradient, tooltip gọn khi rê chuột. Mockup đã áp theo hướng này.</li>
+<li><b>Socialinsider, Planable:</b> so sánh nhiều đối thủ trên cùng một khoảng thời gian, bảng benchmark cập nhật mỗi ngày.</li>
+<li><b>Hootsuite, Sprout Social:</b> share of voice, engagement đối thủ, mốc so sánh với kỳ trước.</li>
+<li><b>Các thư viện quảng cáo dạng "swipe file":</b> lưới creative lớn, lọc theo format, angle, thời gian chạy. Bấm vào mở chi tiết.</li>
+</ul>
+<p>Nguyên tắc áp vào tool:</p>
+<ul>
+<li><b>Một thanh lọc chung</b> ở trên cùng (đối thủ, kênh, thời gian, so với kỳ trước) áp cho mọi màn hình.</li>
+<li><b>Sidebar theo 6 nhóm</b> bạn cần, cộng mục Cảnh báo và Cài đặt đối thủ.</li>
+<li><b>Tổng quan trước, chi tiết sau:</b> số tổng → biểu đồ so sánh → danh sách bài → ngăn chi tiết trượt từ phải, không mất bối cảnh.</li>
+<li><b>Nhiều khoảng trắng</b>, mỗi đối thủ một màu cố định trên mọi biểu đồ, mỗi kênh một nhãn màu.</li>
+<li><b>Bảng cảnh báo</b>: "Đối thủ vừa chạy flash sale", "Bài này vượt 3 lần trung bình view", "12 creator mới đăng cùng hashtag".</li>
+</ul>
+<div class="note blue"><p>Xem tab <a href="#mockup">Mockup dashboard</a> để bấm thử: đổi đối thủ, kênh, thời gian, bấm vào bài viết để mở chi tiết. Số liệu trong mockup là dữ liệu mẫu.</p></div>
+
+<h2>7. Bước tiếp theo: chạy thử Muse trên 1 đối thủ</h2>
+<p>Trước khi viết code, cần biết Muse lấy dữ liệu tốt đến đâu. Skill mẫu nằm ở file <code>muse-skill-quet-doi-thu.md</code> trong thư mục dự án. Dán nội dung vào Muse rồi chạy cho 1 đối thủ, trên cả 3 kênh.</p>
+<div class="tbl"><table>
+<tr><th>Đo cái gì</th><th>Cách đo</th><th>Đạt khi</th></tr>
+<tr><td class="k">Độ đúng số liệu</td><td>Chọn 10 bài, so số like/comment/view Muse ghi với số thật trên trang</td><td>Lệch dưới 5%, không có bài bịa</td></tr>
+<tr><td class="k">Độ phủ</td><td>Đếm số bài Muse lấy được so với số bài thật trong 14 ngày</td><td>Từ 90% trở lên</td></tr>
+<tr><td class="k">Story, comment</td><td>Muse có chụp được Story và lấy được comment tiêu biểu không</td><td>Có, với từ 80% số Story và số bài</td></tr>
+<tr><td class="k">Hạn mức</td><td>Xem đồng hồ hạn mức trong Muse trước và sau khi chạy</td><td>Đủ cho số đối thủ × 1 lần/ngày trong gói bạn dùng</td></tr>
+<tr><td class="k">Thời gian</td><td>Bấm giờ một lượt chạy</td><td>Dưới 15 phút cho 1 đối thủ × 3 kênh</td></tr>
+</table></div>
+<p>Kết quả lượt chạy thử quyết định kênh nào để Muse làm và kênh nào chuyển sang API chính thức.</p>
+
+<h2>Nguồn</h2>
+<p class="src">
+<a href="https://github.com/www222fff/muse2api">github.com/www222fff/muse2api</a> ·
+<a href="https://github.com/czg86389-hub/muse2api">github.com/czg86389-hub/muse2api</a> ·
+<a href="https://www.testingcatalog.com/meta-brings-muse-ai-agent-to-chrome-with-new-extension/">TestingCatalog</a> ·
+<a href="https://pasqualepillitteri.it/en/news/33147/meta-muse-ai-agent-chrome-extension-side-panel">Pasquale Pillitteri</a> ·
+<a href="https://www.digitaltrends.com/computing/meta-is-putting-muse-in-a-chrome-sidebar-and-the-official-announcement-just-arrived/">Digital Trends</a> ·
+<a href="https://www.androidheadlines.com/2026/11/meta-muse-ai-chrome-extension.html">Android Headlines</a> ·
+<a href="https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse">Muse blog: bảo mật</a> ·
+<a href="https://www.relevantaudience.com/meta/meta-muse-small-business-connectors/">Muse for Small Business</a> ·
+<a href="https://cellcog.ai/blog/muse-connector-platform/">Muse Connector Platform</a> ·
+<a href="https://www.datacamp.com/blog/muse-agent">DataCamp: Muse</a> ·
+<a href="https://www.socialinsider.io/blog/competitive-analysis-dashboard/">Socialinsider</a> ·
+<a href="https://planable.io/guides/competitor-analytics-in-planable/">Planable</a> ·
+<a href="https://blog.hootsuite.com/social-media-dashboard/">Hootsuite</a> ·
+<a href="https://sproutsocial.com/insights/social-media-competitive-analysis/?tp=1">Sprout Social</a>
+</p>
+</div></section>
+
+<!-- ======================= MOCKUP ======================= -->
+<section id="v-mock" class="wrap" hidden>
+<div class="app">
+  <aside class="side" aria-label="Mục">
+    <div class="grp">Theo dõi</div>
+    <button class="on" data-v="overview">Tổng quan</button>
+    <button data-v="content">Content</button>
+    <button data-v="ads">Quảng cáo</button>
+    <button data-v="products">Sản phẩm</button>
+    <button data-v="kol">KOC/KOL</button>
+    <button data-v="voice">Khách hàng</button>
+    <button data-v="promo">Khuyến mãi</button>
+    <div class="grp">Hệ thống</div>
+    <button data-v="alerts">Cảnh báo <span class="cnt">5</span></button>
+    <button data-v="settings">Đối thủ &amp; nguồn</button>
+  </aside>
+
+  <div class="main">
+    <div class="view-title"><h2 id="vt">Tổng quan</h2><span class="demo-tag">Dữ liệu mẫu, thương hiệu giả định</span></div>
+
+    <div class="filters" role="group" aria-label="Bộ lọc">
+      <div class="fgroup" id="f-comp"><span>Đối thủ</span></div>
+      <div class="fgroup" id="f-chan"><span>Kênh</span></div>
+      <div class="fgroup"><span>Thời gian</span>
+        <select id="f-range" aria-label="Khoảng thời gian">
+          <option value="7">7 ngày qua</option>
+          <option value="30" selected>30 ngày qua</option>
+          <option value="90">90 ngày qua</option>
+        </select>
+        <label style="font-size:13px;display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="f-cmp" checked> So với kỳ trước</label>
+      </div>
+    </div>
+
+    <div id="body" class="main"></div>
+  </div>
+</div>
+</section>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Chi tiết bài"></aside>
+
+<script>
+(function(){
+const COMPS=[
+ {id:"lumi",name:"Lumi Skin",c:"var(--c1)"},
+ {id:"hana",name:"Hana Beauty",c:"var(--c2)"},
+ {id:"comay",name:"Cỏ Mây Organic",c:"var(--c3)"},
+ {id:"derma",name:"Derma One",c:"var(--c4)"}];
+const CHANS=[{id:"fb",name:"Facebook",c:"var(--fb)"},{id:"ig",name:"Instagram",c:"var(--ig)"},{id:"th",name:"Threads",c:"var(--th)"},{id:"tt",name:"TikTok",c:"var(--tt)",soon:true}];
+const S={comps:new Set(COMPS.map(c=>c.id)),chans:new Set(["fb","ig","th"]),range:30,cmp:true,view:"overview"};
+// base engagement per competitor per channel per 30 days (thousands)
+const BASE={lumi:{fb:182,ig:240,th:38},hana:{fb:210,ig:150,th:22},comay:{fb:96,ig:118,th:41},derma:{fb:64,ig:88,th:12}};
+const POSTS=[
+ {comp:"hana",ch:"fb",fmt:"Before–after",t:"28 ngày dùng serum, vết thâm mờ thấy rõ",v:"1,2tr",l:"18,4k",cm:"2,1k",sh:"3,3k",hook:"Cận mặt trước–sau, chữ to: “Ngày 1 vs ngày 28”",topic:"Trị thâm",g:["#c2352b","#e0672b"]},
+ {comp:"lumi",ch:"ig",fmt:"Tutorial",t:"Layer 4 bước cho da dầu mùa hanh",v:"640k",l:"41,2k",cm:"980",sh:"5,6k",hook:"“Da dầu đừng bỏ bước này” + tay chỉ vào lọ",topic:"Routine",g:["#1f5eff","#14967a"]},
+ {comp:"comay",ch:"th",fmt:"Storytelling",t:"Chuyện nhà vườn trồng rau má nguyên liệu",v:"210k",l:"9,8k",cm:"640",sh:"1,1k",hook:"Câu mở: “3 năm trước chúng tôi suýt đóng cửa”",topic:"Thương hiệu",g:["#14967a","#6b8f3a"]},
+ {comp:"lumi",ch:"fb",fmt:"Review",t:"KOC review kem chống nắng sau 1 tháng",v:"530k",l:"12,7k",cm:"1,4k",sh:"900",hook:"Creator cầm 3 lọ, hỏi “Lọ nào không bết?”",topic:"Chống nắng",g:["#1f5eff","#8b4fd6"]},
+ {comp:"derma",ch:"ig",fmt:"Educational",t:"Niacinamide 10% có gây kích ứng không?",v:"320k",l:"14,1k",cm:"1,9k",sh:"4,0k",hook:"Bác sĩ nói thẳng: “Sai lầm số 1 khi dùng niacinamide”",topic:"Kiến thức",g:["#8b4fd6","#1f5eff"]},
+ {comp:"hana",ch:"ig",fmt:"Review",t:"Unboxing combo 11.11 giảm 45%",v:"410k",l:"22,0k",cm:"3,2k",sh:"1,7k",hook:"Mở hộp, giá gạch đỏ hiện trong 1 giây đầu",topic:"Khuyến mãi",g:["#e0672b","#c2352b"]}];
+const ALERTS=[
+ {s:"bad",t:"Hana Beauty chạy 14 quảng cáo mới cùng angle “giảm 45% combo 11.11”",m:"Quảng cáo · 2 giờ trước"},
+ {s:"warn",t:"Bài before–after của Hana đạt 1,2tr view, gấp 4,1 lần trung bình của họ",m:"Content · 5 giờ trước"},
+ {s:"warn",t:"9 creator mới đăng #LumiChongNang trong 48 giờ",m:"KOC/KOL · hôm qua"},
+ {s:"info",t:"Derma One ra mắt sản phẩm mới: Serum B5 Repair",m:"Sản phẩm · hôm qua"},
+ {s:"info",t:"Cỏ Mây Organic lên lịch livestream 20:00 thứ Sáu",m:"Khuyến mãi · 2 ngày trước"}];
+const $=s=>document.querySelector(s);
+const fmt=n=>n>=1000?(n/1000).toFixed(1).replace(".",",")+"tr":Math.round(n)+"k";
+const compById=id=>COMPS.find(c=>c.id===id), chById=id=>CHANS.find(c=>c.id===id);
+
+function chips(){
+  const fc=$("#f-comp"), fh=$("#f-chan");
+  COMPS.forEach(c=>{const b=document.createElement("button");b.className="chip";b.id="cc-"+c.id;b.innerHTML=`<i class="dot" style="background:${c.c}"></i>${c.name}`;b.setAttribute("aria-pressed","true");b.onclick=()=>{toggle(S.comps,c.id);b.setAttribute("aria-pressed",S.comps.has(c.id));render()};fc.appendChild(b)});
+  CHANS.forEach(c=>{const b=document.createElement("button");b.className="chip";b.id="ch-"+c.id;b.innerHTML=`<i class="dot" style="background:${c.c}"></i>${c.name}${c.soon?" <small>SẮP CÓ</small>":""}`;if(c.soon){b.disabled=true;b.setAttribute("aria-pressed","false")}else{b.setAttribute("aria-pressed","true");b.onclick=()=>{toggle(S.chans,c.id);b.setAttribute("aria-pressed",S.chans.has(c.id));render()}}fh.appendChild(b)});
+  $("#f-range").onchange=e=>{S.range=+e.target.value;render()};
+  $("#f-cmp").onchange=e=>{S.cmp=e.target.checked;render()};
+}
+function toggle(set,id){if(set.has(id)&&set.size>1)set.delete(id);else set.add(id)}
+const k=()=>S.range/30;
+function eng(cid){return [...S.chans].reduce((a,ch)=>a+BASE[cid][ch],0)*k()}
+// smooth Catmull-Rom path through points [[x,y],...]
+function smooth(P){let d=`M${P[0][0]},${P[0][1]}`;for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;
+  d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}return d}
+let gid=0;
+function spark(seed,color){let p=[],v=16;for(let i=0;i<14;i++){v+=Math.sin(i*1.1+seed)*3+((seed*7+i*3)%5-1.6);p.push(Math.max(4,Math.min(30,v)))}
+  const P=p.map((y,i)=>[i/13*100,34-y]);const id="sg"+(gid++);const last=P[13];
+  return `<svg class="spark" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${smooth(P)} L100,34 L0,34 Z" fill="url(#${id})"/><path d="${smooth(P)}" fill="none" stroke="${color}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>`}
+// main trend chart: daily engagement per competitor
+function series(cid){const b=eng(cid)/S.range;const n=S.range;const seed={lumi:1,hana:2,comay:3,derma:4}[cid];const out=[];let g=1;
+  for(let i=0;i<n;i++){g+=0.012+Math.sin(i/4+seed)*0.03;out.push(b*g*(0.85+((i*seed*7)%9)/40))}return out}
+function trend(){
+  const cs=COMPS.filter(c=>S.comps.has(c.id));const W=720,H=240,L=40,R=10,T=14,B=26;
+  const data=cs.map(c=>({c,v:series(c.id)}));const max=Math.max(...data.flatMap(d=>d.v))*1.1;const n=S.range;
+  const X=i=>L+i/(n-1)*(W-L-R),Y=v=>T+(1-v/max)*(H-T-B);
+  let g="";for(let j=0;j<=4;j++){const v=max*j/4,y=Y(v);g+=`<line class="grid-l" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+3}" text-anchor="end">${fmt(v)}</text>`}
+  const step=n>30?15:n>7?7:1;for(let i=0;i<n;i+=step)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">-${n-1-i}n</text>`;
+  const paths=data.map((d,k)=>{const P=d.v.map((v,i)=>[X(i),Y(v)]);const id="tg"+k;return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d.c.c}" stop-opacity=".22"/><stop offset="1" stop-color="${d.c.c}" stop-opacity="0"/></linearGradient></defs><path d="${smooth(P)} L${X(n-1)},${H-B} L${L},${H-B} Z" fill="url(#${id})"/><path d="${smooth(P)}" fill="none" stroke="${d.c.c}" stroke-width="2.2"/><circle cx="${X(n-1)}" cy="${Y(d.v[n-1])}" r="3.5" fill="${d.c.c}" stroke="var(--surface)" stroke-width="2"/>`}).join("");
+  const lg=cs.map(c=>`<span><i style="background:${c.c}"></i>${c.name}</span>`).join("");
+  window.__trend={data,X,W,n};
+  return `<div class="panel"><div class="eyebrow">Xu hướng</div><h4 style="margin-top:4px">Tương tác theo ngày</h4><p class="sub">Rê chuột lên biểu đồ để xem từng ngày</p><div style="position:relative" id="tw"><svg class="lc" id="lc" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Biểu đồ tương tác theo ngày của các đối thủ">${g}${paths}<line id="hv" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="3 3" opacity="0"/></svg><div class="tip" id="tip" hidden></div></div><div class="legend">${lg}</div></div>`}
+function bindTrend(){const svg=document.getElementById("lc");if(!svg)return;const tip=document.getElementById("tip"),hv=document.getElementById("hv"),t=window.__trend;
+  svg.onmousemove=e=>{const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*t.W;let i=Math.round((x-t.X(0))/(t.X(t.n-1)-t.X(0))*(t.n-1));i=Math.max(0,Math.min(t.n-1,i));
+    hv.setAttribute("x1",t.X(i));hv.setAttribute("x2",t.X(i));hv.setAttribute("opacity","1");
+    tip.innerHTML=`<b style="display:block;margin-bottom:4px">${t.n-1-i===0?"Hôm nay":(t.n-1-i)+" ngày trước"}</b>`+t.data.map(d=>`<div><span><i style="background:${d.c.c}"></i>${d.c.name}</span><b>${fmt(d.v[i])}</b></div>`).join("");
+    tip.hidden=false;const px=t.X(i)/t.W*r.width;tip.style.left=Math.min(px+12,r.width-170)+"px";tip.style.top="10px"};
+  svg.onmouseleave=()=>{tip.hidden=true;hv.setAttribute("opacity","0")}}
+function kpis(){
+  const cs=[...S.comps];const posts=Math.round(cs.length*[...S.chans].length*14*k());
+  const total=cs.reduce((a,c)=>a+eng(c),0);
+  const ads=Math.round(cs.length*11*k()), kol=Math.round(cs.length*6.5*k());
+  const d=v=>S.cmp?`<div class="d ${v>=0?"up":"dn"}">${v>=0?"▲":"▼"} ${Math.abs(v)}% so với kỳ trước</div>`:"";
+  return `<div class="grid g-kpi">
+  <div class="panel kpi"><div class="lbl">Bài đăng của đối thủ</div><div class="val">${posts}</div>${d(12)}${spark(1,"var(--accent)")}</div>
+  <div class="panel kpi"><div class="lbl">Tổng tương tác</div><div class="val">${fmt(total)}</div>${d(18)}${spark(2,"var(--accent)")}</div>
+  <div class="panel kpi"><div class="lbl">Quảng cáo đang chạy</div><div class="val">${ads}</div>${d(31)}${spark(3,"var(--accent)")}</div>
+  <div class="panel kpi"><div class="lbl">Creator hợp tác</div><div class="val">${kol}</div>${d(-6)}${spark(4,"var(--accent)")}</div></div>`}
+function sov(){
+  const cs=COMPS.filter(c=>S.comps.has(c.id));const max=Math.max(...cs.map(c=>eng(c.id)));
+  const rows=cs.map(c=>{const segs=[...S.chans].map(ch=>`<i style="width:${BASE[c.id][ch]*k()/max*100}%;background:${chById(ch).c}" title="${chById(ch).name}"></i>`).join("");
+    return `<div class="row"><span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:50%;background:${c.c};display:inline-block"></i>${c.name}</span><div class="bar">${segs}</div><span class="num">${fmt(eng(c.id))}</span></div>`}).join("");
+  const lg=[...S.chans].map(ch=>`<span><i style="background:${chById(ch).c}"></i>${chById(ch).name}</span>`).join("");
+  return `<div class="panel"><h4>Share of voice theo tương tác</h4><p class="sub">Tổng like + comment + share, chia theo kênh</p><div class="sov">${rows}</div><div class="legend">${lg}</div></div>`}
+function heat(){
+  const days=["T2","T3","T4","T5","T6","T7","CN"];let h=`<div class="heat"><span></span>`;
+  for(let i=0;i<24;i++)h+=`<span class="hl">${i%3===0?i:""}</span>`;
+  days.forEach((d,di)=>{h+=`<span>${d}</span>`;for(let i=0;i<24;i++){let v=0;if(i>=11&&i<=13)v+=.55;if(i>=19&&i<=22)v+=.85;if(i>=7&&i<=9)v+=.3;if(di>=4)v+=.15;if(i<6)v=.03;v=Math.min(1,v*(0.7+((di*5+i*7)%10)/25));h+=`<div class="c" style="opacity:${(0.06+v*.94).toFixed(2)}" title="${d} ${i}h"></div>`}});
+  return `<div class="panel"><h4>Khung giờ đăng bài</h4><p class="sub">Đậm hơn là đăng nhiều hơn. Đỉnh: 20–22h tối thứ Sáu, thứ Bảy</p><div class="heatwrap">${h}</div></div></div>`}
+function feed(n){return `<div class="panel"><h4>Cảnh báo mới</h4><p class="sub">Tự phát hiện khi có thay đổi bất thường</p><div class="feed">${ALERTS.slice(0,n).map(a=>`<div class="it"><span class="sev" style="background:var(--${a.s==="info"?"accent":a.s})"></span><div>${a.t}<div class="meta">${a.m}</div></div></div>`).join("")}</div></div>`}
+function postGrid(title,sub){
+  const ps=POSTS.filter(p=>S.comps.has(p.comp)&&S.chans.has(p.ch));
+  const cards=ps.map((p,i)=>`<button class="post" data-i="${POSTS.indexOf(p)}"><div class="thumb" style="background:linear-gradient(160deg,${p.g[0]},${p.g[1]})"><span class="plat">${chById(p.ch).name}</span><span class="fmt">${p.fmt}</span>${p.t}</div><div class="pb"><span class="who"><i style="background:${compById(p.comp).c}"></i>${compById(p.comp).name}</span><span class="stats"><span>▶ ${p.v}</span><span>♥ ${p.l}</span><span>💬 ${p.cm}</span></span></div></button>`).join("")||`<p class="sub">Không có bài nào khớp bộ lọc.</p>`;
+  return `<div class="panel"><h4>${title}</h4><p class="sub">${sub}</p><div class="posts">${cards}</div></div>`}
+function table(title,sub,head,rows){return `<div class="panel"><h4>${title}</h4><p class="sub">${sub}</p><div class="tbl" style="margin:0"><table class="mini"><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div></div>`}
+const bar=(p)=>`<span class="bar-in" style="width:${p}%"></span>`;
+const cname=id=>`<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:50%;background:${compById(id).c};display:inline-block"></i>${compById(id).name}</span>`;
+
+const VIEWS={
+ overview:{t:"Tổng quan",r:()=>kpis()+`<div class="grid g-2">${trend()}${feed(4)}</div><div class="grid g-2b">${sov()}${table("Quảng cáo mới trong kỳ","Từ Meta Ad Library",["Đối thủ","Ads mới","Angle chính"],[[cname("hana"),"14","Giảm 45% combo"],[cname("lumi"),"8","Không bết"],[cname("derma"),"7","Bác sĩ khuyên dùng"],[cname("comay"),"6","Thiên nhiên"]])}</div><div class="grid g-2b">${heat()}${table("Chủ đề đăng nhiều nhất","% số bài trong kỳ",["Chủ đề","Tỉ lệ"],[["Trị thâm, trị mụn","34%"+bar(85)],["Routine skincare","22%"+bar(55)],["Khuyến mãi, combo","18%"+bar(45)],["Kiến thức thành phần","15%"+bar(38)],["Câu chuyện thương hiệu","11%"+bar(28)]])}</div>`+postGrid("Content viral nhất","Sắp theo tốc độ tăng view 48 giờ đầu. Bấm vào để xem hook, comment")},
+ content:{t:"Content",r:()=>`<div class="grid g-2b">${table("Format hiệu quả","Tương tác trung bình mỗi bài",["Format","Số bài","TB tương tác"],[["Before–after","38","24,1k"+bar(95)],["Review / KOC","52","15,3k"+bar(62)],["Tutorial","41","12,8k"+bar(52)],["Educational","33","10,2k"+bar(41)],["Storytelling","19","8,7k"+bar(35)]])}${table("Tần suất đăng","Bài / tuần, theo đối thủ",["Đối thủ","FB","IG","Threads"],COMPS.filter(c=>S.comps.has(c.id)).map((c,i)=>[cname(c.id),[9,7,4,3][i],[12,8,6,5][i],[5,2,7,1][i]]))}</div>${heat()}`+postGrid("Tất cả bài, Reels, Story","Lọc theo format ở cột trái khi bản thật có thêm bộ lọc chi tiết")},
+ ads:{t:"Quảng cáo",r:()=>table("Angle quảng cáo lặp lại","Gom từ headline + copy của quảng cáo đang chạy trên Ad Library",["Angle","Đối thủ","Số mẫu","Chạy lâu nhất"],[["Giảm giá sâu, combo 11.11",cname("hana"),"14","9 ngày"],["Bằng chứng trước–sau",cname("hana"),"9","41 ngày"],["Bác sĩ, chuyên gia khuyên dùng",cname("derma"),"7","63 ngày"],["Thiên nhiên, an toàn cho bà bầu",cname("comay"),"6","28 ngày"],["Không bết, không bóng dầu",cname("lumi"),"8","35 ngày"]])+table("CTA và headline hay dùng","",["Headline","CTA","Định dạng"],[["“Mua 1 tặng 1 chỉ hôm nay”","Mua ngay","Video 9:16"],["“Hết thâm sau 28 ngày, hoàn tiền nếu không”","Tìm hiểu thêm","Carousel"],["“Bác sĩ da liễu chọn B5”","Nhắn tin","Ảnh đơn"]])+`<p class="sub">Quảng cáo chạy càng lâu thường là mẫu đang có lãi, nên cột “Chạy lâu nhất” đáng để ý nhất.</p>`},
+ products:{t:"Sản phẩm",r:()=>table("Sản phẩm được đẩy truyền thông","Số lần xuất hiện trong post + ads + comment",["Sản phẩm","Đối thủ","Post","Ads","Comment hỏi","Trạng thái"],[["Serum thâm 28D",cname("hana"),"31","12","420",`<span class="pill p-bad">Best seller</span>`],["Kem chống nắng Aqua",cname("lumi"),"24","8","310",`<span class="pill p-bad">Best seller</span>`],["Serum B5 Repair",cname("derma"),"6","3","95",`<span class="pill p-info">Mới ra mắt</span>`],["Toner rau má",cname("comay"),"11","4","160",`<span class="pill p-good">Quan tâm tăng</span>`]])},
+ kol:{t:"KOC/KOL",r:()=>table("Creator đang hợp tác","Phát hiện qua tag, mention, hashtag chiến dịch, nhãn quảng cáo",["Creator","Đối thủ","Loại nội dung","Bài","Hashtag"],[["@linh.reviewda",cname("lumi"),"Review","4","#LumiChongNang"],["@bacsi.thao",cname("derma"),"Feedback chuyên gia","2","#DermaOneB5"],["@my.unbox",cname("hana"),"Unboxing","3","#Hana1111"],["@xanh.song",cname("comay"),"Storytelling","2","#CoMayXanh"]])+`<div class="grid g-kpi"><div class="panel kpi"><div class="lbl">Creator / chiến dịch Lumi</div><div class="val">18</div></div><div class="panel kpi"><div class="lbl">Creator / chiến dịch Hana</div><div class="val">11</div></div><div class="panel kpi"><div class="lbl">Creator / chiến dịch Derma</div><div class="val">5</div></div><div class="panel kpi"><div class="lbl">Creator / chiến dịch Cỏ Mây</div><div class="val">7</div></div></div>`},
+ voice:{t:"Khách hàng",r:()=>`<div class="grid g-2b">${table("Câu hỏi hay gặp","Gom cụm từ comment",["Câu hỏi","Lượt"],[["Da nhạy cảm dùng được không?","612"+bar(90)],["Bao lâu thì thấy hiệu quả?","488"+bar(72)],["Bà bầu dùng được không?","301"+bar(45)],["Mua ở đâu chính hãng?","260"+bar(38)]])}${table("Lý do mua / không mua","",["Lý do","Chiều","Lượt"],[["Thấy before–after thuyết phục",`<span class="pill p-good">Mua</span>`,"402"],["Giá combo hời",`<span class="pill p-good">Mua</span>`,"355"],["Sợ hàng giả",`<span class="pill p-bad">Không mua</span>`,"214"],["Từng bị kích ứng",`<span class="pill p-bad">Không mua</span>`,"129"]])}</div>`+table("Khen và phàn nàn nổi bật","",["Chủ đề","Đối thủ","Cảm xúc","Ví dụ"],[["Giao hàng chậm",cname("hana"),`<span class="pill p-bad">Chê</span>`,"“Đặt 11.11 mà 6 ngày chưa tới”"],["Thấm nhanh",cname("lumi"),`<span class="pill p-good">Khen</span>`,"“Không bết, makeup lên mượt”"],["Mùi khó chịu",cname("comay"),`<span class="pill p-warn">Trung lập</span>`,"“Mùi rau má hơi nồng”"]])},
+ promo:{t:"Khuyến mãi",r:()=>table("Lịch khuyến mãi của đối thủ","",["Campaign","Đối thủ","Hình thức","Mức giảm","Thời gian"],[["Siêu sale 11.11",cname("hana"),"Combo + voucher","45%","01–15/11"],["Flash sale 12h",cname("lumi"),"Flash sale","30%","Thứ 4 hằng tuần"],["Livestream tri ân",cname("comay"),"Livestream + quà","Tặng mini size","20:00 thứ 6"],["Ra mắt B5",cname("derma"),"Quà tặng","Tặng toner","20–30/11"]])+feed(5)},
+ alerts:{t:"Cảnh báo",r:()=>feed(5)+`<div class="panel"><h4>Quy tắc cảnh báo</h4><p class="sub">Bản thật cho phép tự đặt ngưỡng</p><div class="tbl" style="margin:0"><table class="mini"><tr><th>Khi</th><th>Gửi tới</th></tr><tr><td>Bài vượt 3× view trung bình của đối thủ</td><td>Zalo / email nhóm content</td></tr><tr><td>Từ 5 quảng cáo mới cùng angle trong 24h</td><td>Nhóm ads</td></tr><tr><td>Sản phẩm mới xuất hiện lần đầu</td><td>Nhóm sản phẩm</td></tr></table></div></div>`},
+ settings:{t:"Đối thủ & nguồn",r:()=>table("Đối thủ đang theo dõi","Mỗi đối thủ gắn tài khoản trên từng kênh",["Đối thủ","Facebook","Instagram","Threads","TikTok"],COMPS.map(c=>[cname(c.id),`<span class="pill p-warn">Muse</span>`,`<span class="pill p-good">Graph API</span>`,`<span class="pill p-good">Threads API</span>`,`<span class="pill p-info">Sắp có</span>`]))+table("Nguồn dữ liệu","",["Nguồn","Lần chạy gần nhất","Trạng thái"],[["Instagram Graph API","06:00 hôm nay",`<span class="pill p-good">Ổn</span>`],["Threads API","06:05 hôm nay",`<span class="pill p-good">Ổn</span>`],["Meta Ad Library","06:20 hôm nay",`<span class="pill p-good">Ổn</span>`],["Muse: quét Story + FB Page","07:00 hôm nay",`<span class="pill p-warn">Cần kiểm số liệu</span>`]])}
+};
+function render(){const v=VIEWS[S.view];$("#vt").textContent=v.t;$("#body").innerHTML=v.r();
+  document.querySelectorAll(".post").forEach(b=>b.onclick=()=>openPost(+b.dataset.i));bindTrend()}
+function openPost(i){const p=POSTS[i];const d=$("#drawer");
+  d.innerHTML=`<button class="x" id="dx">Đóng</button><span class="pill p-info">${chById(p.ch).name} · ${p.fmt}</span><h3 style="margin-top:10px">${p.t}</h3><div class="sub">${compById(p.comp).name} · đăng 3 ngày trước, 20:14</div>
+  <div class="thumb" style="aspect-ratio:16/10;border-radius:10px;margin:14px 0;background:linear-gradient(160deg,${p.g[0]},${p.g[1]})">Khung hình 0–3 giây</div>
+  <dl class="kv"><dt>Hook 3 giây</dt><dd>${p.hook}</dd><dt>Chủ đề</dt><dd>${p.topic}</dd><dt>View</dt><dd>${p.v}</dd><dt>Like</dt><dd>${p.l}</dd><dt>Comment</dt><dd>${p.cm}</dd><dt>Share</dt><dd>${p.sh}</dd><dt>Nguồn số liệu</dt><dd>${p.ch==="fb"?'<span class="pill p-warn">Muse, cần kiểm</span>':'<span class="pill p-good">API chính thức</span>'}</dd></dl>
+  <h4 style="margin:18px 0 8px">Comment tiêu biểu</h4><div class="cmt">“Da nhạy cảm dùng được không shop?” <span class="pill p-info">Câu hỏi</span></div><div class="cmt">“Mình dùng 2 tuần thấy đỡ thâm thật” <span class="pill p-good">Khen</span></div><div class="cmt">“Giá hơi cao so với dung tích” <span class="pill p-bad">Chê</span></div>`;
+  d.hidden=false;$("#scrim").hidden=false;$("#dx").onclick=closeD;$("#dx").focus()}
+function closeD(){$("#drawer").hidden=true;$("#scrim").hidden=true}
+$("#scrim").onclick=closeD;document.addEventListener("keydown",e=>{if(e.key==="Escape")closeD()});
+document.querySelectorAll(".side button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".side button").forEach(x=>x.classList.remove("on"));b.classList.add("on");S.view=b.dataset.v;render()});
+function route(){const m=location.hash==="#mockup";$("#v-report").hidden=m;$("#v-mock").hidden=!m;$("#t-report").toggleAttribute("aria-current",!m);$("#t-mock").toggleAttribute("aria-current",m);if(!m)$("#t-mock").removeAttribute("aria-current");$("#t-report").setAttribute("aria-current",m?"false":"page");$("#t-mock").setAttribute("aria-current",m?"page":"false");window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);chips();render();route();
+})();
+</script>
